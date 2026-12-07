@@ -35,13 +35,17 @@ export const ControlsPanel: React.FC = () => {
   const executeDigitRadar = useGameStore((s) => s.executeDigitRadar);
   const cancelCardTargeting = useGameStore((s) => s.cancelCardTargeting);
 
-  // Count remaining instances for each digit 1..9
+  const selectedCell = useGameStore((s) => s.selectedCell);
+  const selectedObj = selectedCell !== null ? cells[selectedCell] : null;
+  const selectedValue = selectedObj && !selectedObj.isFogged ? selectedObj.value : null;
+
+  // Count remaining instances for each digit 1..9 (matching visible non-error placements)
   const remainingCounts: Record<number, number> = {};
   for (const d of DIGITS) {
-    const placedCorrectly = cells.filter(
-      (c) => !c.isFogged && c.value === d && c.value === c.solution
+    const placedCount = cells.filter(
+      (c) => !c.isFogged && !c.isError && c.value === d
     ).length;
-    remainingCounts[d] = Math.max(0, 9 - placedCorrectly);
+    remainingCounts[d] = Math.max(0, 9 - placedCount);
   }
 
   // Check if Digit Radar or Row Scan targeting is active
@@ -124,14 +128,19 @@ export const ControlsPanel: React.FC = () => {
         {DIGITS.map((d) => {
           const left = remainingCounts[d];
           const isDone = left === 0 && !isDigitRadar;
+          const isMatched = selectedValue === d;
           return (
             <button
               key={d}
               onClick={() => handleDigitClick(d)}
               className="flex flex-col items-center justify-center py-2 sm:py-2.5 lg:py-3 rounded-lg border transition cursor-pointer hover:brightness-95 active:scale-95"
               style={{
-                borderColor: isDigitRadar ? '#F59E0B' : 'var(--border-ui)',
-                backgroundColor: 'var(--bg-surface)',
+                borderColor: isDigitRadar
+                  ? '#F59E0B'
+                  : isMatched
+                  ? 'var(--color-accent)'
+                  : 'var(--border-ui)',
+                backgroundColor: isMatched ? 'var(--bg-selected)' : 'var(--bg-surface)',
                 opacity: isDone ? 0.35 : 1,
               }}
             >
