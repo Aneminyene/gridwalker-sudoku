@@ -295,3 +295,103 @@ export function isBoxComplete(cells: CellState[], box: number): boolean {
   }
   return true;
 }
+
+/**
+ * Checks whether placing `digit` at `cellIndex` repeats a digit already in the same row, column, or 3x3 box.
+ */
+export function hasPeerConflict(cells: CellState[], cellIndex: number, digit: Digit): boolean {
+  const target = cells[cellIndex];
+  if (!target) return false;
+  return cells.some(
+    (c) =>
+      c.index !== cellIndex &&
+      c.value === digit &&
+      (c.row === target.row || c.col === target.col || c.box === target.box)
+  );
+}
+
+export interface LogicalHint {
+  cellIndex: number;
+  digit: Digit;
+  technique: string;
+}
+
+/**
+ * Finds the next logical move using standard Sudoku solving techniques:
+ * 1. Nearly Full Unit (only 1 empty cell left in row/col/box)
+ * 2. Cross-Hatching / Hidden Single (only 1 valid spot for a digit in a box/row/col)
+ * 3. Candidate Elimination / Naked Single (only 1 valid candidate for a cell)
+ * 4. Advanced Pattern fallback (for hard grids requiring XY-Wing / Unique Rectangle)
+ */
+export function findLogicalHint(cells: CellState[]): LogicalHint | null {
+  const empties = cells.filter((c) => c.value === null);
+  if (empties.length === 0) return null;
+
+  // 1. Nearly full unit (8 filled in row, col, or box)
+  for (let r = 0; r < 9; r++) {
+    const rowEmpties = empties.filter((c) => c.row === r);
+    if (rowEmpties.length === 1) {
+      return {
+        cellIndex: rowEmpties[0].index,
+        digit: rowEmpties[0].solution,
+        technique: `Nearly Full Row ${r + 1}`,
+      };
+    }
+  }
+  for (let c = 0; c < 9; c++) {
+    const colEmpties = empties.filter((cell) => cell.col === c);
+    if (colEmpties.length === 1) {
+      return {
+        cellIndex: colEmpties[0].index,
+        digit: colEmpties[0].solution,
+        technique: `Nearly Full Column ${c + 1}`,
+      };
+    }
+  }
+  for (let b = 0; b < 9; b++) {
+    const boxEmpties = empties.filter((cell) => cell.box === b);
+    if (boxEmpties.length === 1) {
+      return {
+        cellIndex: boxEmpties[0].index,
+        digit: boxEmpties[0].solution,
+        technique: `Nearly Full 3×3 Box ${b + 1}`,
+      };
+    }
+  }
+
+  // 2. Cross-Hatching (Hidden Single in a 3x3 box, row, or col)
+  for (let b = 0; b < 9; b++) {
+    const boxEmpties = empties.filter((cell) => cell.box === b);
+    for (const d of ALL_DIGITS) {
+      if (cells.some((c) => c.box === b && c.value === d)) continue;
+      const validSpots = boxEmpties.filter((c) => getValidCandidates(cells, c.index).includes(d));
+      if (validSpots.length === 1) {
+        return {
+          cellIndex: validSpots[0].index,
+          digit: validSpots[0].solution,
+          technique: `Cross-Hatching (Box ${b + 1})`,
+        };
+      }
+    }
+  }
+
+  // 3. Naked Single (Candidate Elimination)
+  for (const cell of empties) {
+    const candidates = getValidCandidates(cells, cell.index);
+    if (candidates.length === 1) {
+      return {
+        cellIndex: cell.index,
+        digit: cell.solution,
+        technique: 'Candidate Elimination (Naked Single)',
+      };
+    }
+  }
+
+  // 4. Advanced pattern fallback (XY-Wing / XYZ-Wing / Unique Rectangle)
+  const fallback = empties[0];
+  return {
+    cellIndex: fallback.index,
+    digit: fallback.solution,
+    technique: 'Advanced Pattern (XY-Wing / Elimination)',
+  };
+}

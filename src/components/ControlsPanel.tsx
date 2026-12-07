@@ -1,5 +1,5 @@
 import React from 'react';
-import { Undo2, Redo2, Eraser, Pencil, RefreshCw, X } from 'lucide-react';
+import { Undo2, Redo2, Eraser, Pencil, RefreshCw, X, Lightbulb } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import { CARD_DEFINITIONS, RELIC_DEFINITIONS } from '../engine/roguelikeData';
 import { Digit } from '../types/game';
@@ -17,6 +17,7 @@ export const ControlsPanel: React.FC = () => {
   const classicErase = useGameStore((s) => s.classicErase);
   const classicUndo = useGameStore((s) => s.classicUndo);
   const classicRedoAction = useGameStore((s) => s.classicRedoAction);
+  const classicHint = useGameStore((s) => s.classicHint);
   const canUndo = useGameStore((s) => s.classicHistory.length > 0);
   const canRedo = useGameStore((s) => s.classicRedo.length > 0);
 
@@ -210,6 +211,22 @@ export const ControlsPanel: React.FC = () => {
           <Pencil className="w-4 h-4" />
           <span>Notes {notesMode ? 'ON' : 'OFF'}</span>
         </button>
+
+        {mode === 'classic' && (
+          <button
+            onClick={classicHint}
+            className="col-span-2 sm:col-span-4 lg:col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg border text-xs font-medium transition cursor-pointer hover:brightness-95"
+            style={{
+              borderColor: 'var(--border-ui)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--color-energy)',
+            }}
+            title="Apply a logical Sudoku technique (Nearly Full Unit, Cross-Hatching, or Elimination)"
+          >
+            <Lightbulb className="w-4 h-4" />
+            <span>Logic Hint</span>
+          </button>
+        )}
 
         {mode === 'roguelike' && (
           <button

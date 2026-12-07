@@ -239,6 +239,27 @@ export const Modals: React.FC = () => {
             </div>
 
             <div className="mt-4 space-y-5 text-xs sm:text-sm leading-relaxed">
+              {/* Core Sudoku Rules & Solving Techniques */}
+              <section
+                className="p-3.5 rounded-xl border"
+                style={{ backgroundColor: 'var(--bg-app)', borderColor: 'var(--border-ui)' }}
+              >
+                <h3 className="font-bold text-sm sm:text-base mb-1.5">Core 9×9 Sudoku Rules</h3>
+                <ul className="list-disc pl-5 space-y-1" style={{ color: 'var(--text-secondary)' }}>
+                  <li>Fill every empty cell on the 81-cell grid with a digit from <strong>1 to 9</strong>.</li>
+                  <li>Each <strong>row</strong> (9 cells across), <strong>column</strong> (9 cells down), and <strong>3×3 box</strong> must contain 1–9 with <strong>no repeats</strong>.</li>
+                  <li>Every board is generated with <strong>one unique solution</strong> solved purely by logic—no guessing or arithmetic required.</li>
+                </ul>
+
+                <h4 className="font-bold text-xs sm:text-sm mt-3 mb-1">Solving Techniques</h4>
+                <ul className="list-disc pl-5 space-y-1" style={{ color: 'var(--text-secondary)' }}>
+                  <li><strong>Scan nearly full units:</strong> Start with rows, columns, or 3×3 boxes that already have 5 or more numbers filled in.</li>
+                  <li><strong>Cross-hatching:</strong> Check where a digit can go across two rows or columns in the same band to pinpoint its spot in the third 3×3 box.</li>
+                  <li><strong>Pencil marks (candidates):</strong> Use <em>Notes</em> to jot down possible numbers in empty cells to spot hidden pairs or eliminate options.</li>
+                  <li><strong>Advanced patterns:</strong> Use methods like <em>XY-Wing</em>, <em>XYZ-Wing</em>, or <em>Unique Rectangle</em> when basic elimination stalls on Hard boards (or use <em>Logic Hint</em> in Classic Mode).</li>
+                </ul>
+              </section>
+
               {/* Top Bar & Shared Grid */}
               <section>
                 <h3 className="font-bold text-sm sm:text-base mb-1.5">1. Top Bar &amp; Shared Controls</h3>

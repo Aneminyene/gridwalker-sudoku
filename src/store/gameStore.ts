@@ -13,9 +13,11 @@ import {
   GameMode,
 } from '../types/game';
 import {
+  findLogicalHint,
   generateSudokuBoard,
   getTargetCluesForDifficulty,
   getValidCandidates,
+  hasPeerConflict,
   isBoardComplete,
   isBoxComplete,
   isColComplete,
@@ -155,6 +157,7 @@ interface GameStore {
   classicErase: () => void;
   classicUndo: () => void;
   classicRedoAction: () => void;
+  classicHint: () => void;
 
   // Roguelike Actions
   startNewRun: () => void;
@@ -830,7 +833,17 @@ export const useGameStore = create<GameStore>((set, get) => {
       const isWrong = digit !== target.solution;
       target.value = digit;
       target.notes = [];
-      target.isError = state.classicRuleMode === 'strict' && isWrong;
+
+      if (state.classicRuleMode === 'strict') {
+        target.isError = isWrong;
+      } else {
+        // In ZEN mode, highlight direct row/col/box rule repeats without mistake penalty
+        for (const c of nextCells) {
+          if (!c.isGiven && c.value !== null) {
+            c.isError = hasPeerConflict(nextCells, c.index, c.value);
+          }
+        }
+      }
 
       let mistakes = state.classicMistakes;
       let status: GameStore['classicStatus'] = state.classicStatus;
@@ -914,6 +927,13 @@ export const useGameStore = create<GameStore>((set, get) => {
       nextCells[state.selectedCell].value = null;
       nextCells[state.selectedCell].notes = [];
       nextCells[state.selectedCell].isError = false;
+      if (state.classicRuleMode === 'zen') {
+        for (const c of nextCells) {
+          if (!c.isGiven && c.value !== null) {
+            c.isError = hasPeerConflict(nextCells, c.index, c.value);
+          }
+        }
+      }
       sfx.click();
 
       set({
@@ -952,6 +972,76 @@ export const useGameStore = create<GameStore>((set, get) => {
         classicCells: next.cells,
         classicHistory: [...state.classicHistory, currentSnapshot],
         classicRedo: state.classicRedo.slice(0, -1),
+      });
+      saveStateToStorage(get());
+    },
+
+    classicHint: () => {
+      const state = get();
+      if (state.classicStatus !== 'playing') return;
+      const hint = findLogicalHint(state.classicCells);
+      if (!hint) return;
+
+      const snapshot: HistoryEntry = {
+        cells: state.classicCells.map((c) => ({ ...c, notes: [...c.notes] })),
+      };
+      const nextCells = state.classicCells.map((c) => ({ ...c, notes: [...c.notes] }));
+      const target = nextCells[hint.cellIndex];
+      target.value = hint.digit;
+      target.notes = [];
+      target.isError = false;
+
+      for (const peer of nextCells) {
+        if (peer.row === target.row || peer.col === target.col || peer.box === target.box) {
+          peer.notes = peer.notes.filter((n) => n !== hint.digit);
+        }
+      }
+
+      const ripple: number[] = [];
+      if (isRowComplete(nextCells, target.row)) {
+        for (let c = 0; c < 9; c++) ripple.push(target.row * 9 + c);
+      }
+      if (isColComplete(nextCells, target.col)) {
+        for (let r = 0; r < 9; r++) ripple.push(r * 9 + target.col);
+      }
+      if (isBoxComplete(nextCells, target.box)) {
+        const sr = Math.floor(target.box / 3) * 3;
+        const sc = (target.box % 3) * 3;
+        for (let dr = 0; dr < 3; dr++) {
+          for (let dc = 0; dc < 3; dc++) {
+            ripple.push((sr + dr) * 9 + (sc + dc));
+          }
+        }
+      }
+      if (ripple.length > 0) {
+        sfx.unitComplete();
+        triggerRipple(ripple);
+      } else {
+        sfx.cardPlay();
+      }
+
+      let status: GameStore['classicStatus'] = state.classicStatus;
+      const stats = { ...state.classicStats, bestTimes: { ...state.classicStats.bestTimes } };
+      if (isBoardComplete(nextCells)) {
+        status = 'won';
+        sfx.victory();
+        stats.wins += 1;
+        stats.streak += 1;
+        stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
+        const prevBest = stats.bestTimes[state.classicDifficulty];
+        if (prevBest === null || state.classicTimer < prevBest) {
+          stats.bestTimes[state.classicDifficulty] = state.classicTimer;
+        }
+      }
+
+      showBanner(`${hint.technique}: Placed ${hint.digit}`);
+      set({
+        selectedCell: hint.cellIndex,
+        classicCells: nextCells,
+        classicHistory: [...state.classicHistory, snapshot],
+        classicRedo: [],
+        classicStatus: status,
+        classicStats: stats,
       });
       saveStateToStorage(get());
     },
