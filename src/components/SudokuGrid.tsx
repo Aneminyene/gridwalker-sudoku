@@ -44,7 +44,7 @@ export const SudokuGrid: React.FC = () => {
   return (
     <div data-tour="sudoku-grid" className="relative select-none">
       <div
-        className="w-[min(94vw,460px)] aspect-square grid grid-cols-9 grid-rows-9 rounded-sm overflow-hidden shadow-md"
+        className="w-[min(94vw,440px)] sm:w-[min(90vw,460px)] aspect-square grid grid-cols-9 grid-rows-9 rounded-sm overflow-hidden shadow-md"
         style={{
           border: '2.5px solid var(--border-outer)',
           backgroundColor: 'var(--bg-grid)',
@@ -134,7 +134,7 @@ export const SudokuGrid: React.FC = () => {
                 </div>
               ) : cell.value !== null ? (
                 <span
-                  className="font-mono-num text-xl sm:text-2xl leading-none"
+                  className="font-mono-num text-lg sm:text-2xl leading-none"
                   style={{
                     fontWeight: cell.isGiven ? 700 : 500,
                     color: cell.isError
@@ -151,7 +151,7 @@ export const SudokuGrid: React.FC = () => {
                   {MINI_DIGITS.map((d) => (
                     <span
                       key={d}
-                      className="flex items-center justify-center font-mono-num text-[9px] sm:text-[10px] leading-none font-medium"
+                      className="flex items-center justify-center font-mono-num text-[8px] sm:text-[10px] leading-none font-medium"
                       style={{
                         color: 'var(--text-note)',
                         opacity: cell.notes.includes(d) ? 1 : 0,

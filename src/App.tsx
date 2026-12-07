@@ -115,7 +115,7 @@ export const App: React.FC = () => {
   const themeClass = `theme-${mode}-${colorScheme}`;
 
   return (
-    <div className={`app-shell ${themeClass} flex flex-col`}>
+    <div className={`app-shell ${themeClass} flex flex-col overflow-x-hidden`}>
       <Header />
 
       {/* Toast / Banner */}

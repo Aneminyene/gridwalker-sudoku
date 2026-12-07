@@ -69,7 +69,7 @@ export const ControlsPanel: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[460px] lg:w-[270px] flex flex-col gap-3">
+    <div className="w-full max-w-[min(94vw,440px)] sm:max-w-[min(90vw,460px)] lg:w-[280px] flex flex-col gap-3">
       {/* Contextual Targeting Banner */}
       {mode === 'roguelike' && activeCardId && (
         <div className="p-2.5 rounded-lg border border-amber-500/50 bg-amber-500/10 text-amber-300 text-xs flex flex-col gap-2">
@@ -128,7 +128,7 @@ export const ControlsPanel: React.FC = () => {
             <button
               key={d}
               onClick={() => handleDigitClick(d)}
-              className="flex flex-col items-center justify-center py-2 sm:py-3 rounded-lg border transition cursor-pointer hover:brightness-95 active:scale-95"
+              className="flex flex-col items-center justify-center py-2 sm:py-2.5 lg:py-3 rounded-lg border transition cursor-pointer hover:brightness-95 active:scale-95"
               style={{
                 borderColor: isDigitRadar ? '#F59E0B' : 'var(--border-ui)',
                 backgroundColor: 'var(--bg-surface)',

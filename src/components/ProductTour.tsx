@@ -10,14 +10,14 @@ interface TourStepConfig {
 
 const TOUR_STEPS: TourStepConfig[] = [
   {
-    target: 'mode-switcher',
-    title: 'Two Modes & Light/Dark Theme',
-    body: 'Switch anytime between Classic 9x9 Sudoku and Roguelike Run Mode. Use the Sun/Moon toggle on the right to switch between Light and Dark themes.',
+    target: 'menu-button',
+    title: 'Menu Bar & Light/Dark Toggle',
+    body: 'Open the Menu Bar to switch between Classic Mode and Roguelike Run Mode, change difficulty, start the Next Round, replay this Tour, or open How to Play. Use the Sun/Moon button beside it to toggle Light and Dark themes.',
   },
   {
     target: 'sub-hud',
-    title: 'Round Controls & Resources',
-    body: 'In Classic Mode, pick Easy/Medium/Hard, toggle Strict (3 mistakes) or ZEN mode, and advance to the Next Round. In Run Mode, track Stage Boss rules, Focus (HP), Energy, and Shards.',
+    title: 'Live Status Bar',
+    body: 'Tracks your current Classic Round, difficulty, mistakes, and timer—or in Run Mode, your Stage, Boss Constraint, Focus (HP), Energy, and Shards.',
   },
   {
     target: 'sudoku-grid',

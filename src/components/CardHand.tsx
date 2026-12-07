@@ -25,7 +25,7 @@ export const CardHand: React.FC = () => {
   if (mode !== 'roguelike' || runStatus !== 'playing') return null;
 
   return (
-    <section className="w-full max-w-4xl mx-auto mt-2 px-2">
+    <section className="w-full max-w-[min(94vw,440px)] sm:max-w-[min(90vw,460px)] lg:max-w-4xl mx-auto mt-1 sm:mt-2">
       {/* Pile Info & Mobile Draw Pile Button */}
       <div className="flex items-center justify-between text-xs mb-2 font-mono-num">
         <button
@@ -62,8 +62,8 @@ export const CardHand: React.FC = () => {
         </button>
       </div>
 
-      {/* 4-Card Hand Dock */}
-      <div className="flex items-stretch gap-2.5 overflow-x-auto pb-2 justify-start sm:justify-center">
+      {/* 4-Card Hand Dock (2x2 grid on mobile, flexible row on sm+) */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2 sm:gap-2.5 pb-2 justify-center">
         {hand.map((card) => {
           const def = CARD_DEFINITIONS[card.cardId];
           const isActive = activeCardUid === card.uid;
@@ -74,9 +74,9 @@ export const CardHand: React.FC = () => {
             <button
               key={card.uid}
               onClick={() => selectCardToPlay(card.uid)}
-              className={`shrink-0 w-[148px] sm:w-[175px] p-3 rounded-xl border-2 text-left flex flex-col justify-between gap-2 transition-all cursor-pointer ${
+              className={`w-full sm:w-[170px] p-2.5 sm:p-3 rounded-xl border-2 text-left flex flex-col justify-between gap-1.5 sm:gap-2 transition-all cursor-pointer ${
                 isActive
-                  ? '-translate-y-2 shadow-lg shadow-amber-500/20'
+                  ? '-translate-y-1.5 shadow-lg shadow-amber-500/20'
                   : 'hover:-translate-y-1'
               } ${!canAfford && !isActive ? 'opacity-50' : ''}`}
               style={{
