@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+:root {
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+}
+
+/* Classic Light ("Archival Paper") */
+.theme-classic-light {
+  --bg-app: #F7F5F0;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #F1EFEA;
+  --bg-grid: #FFFFFF;
+  --bg-selected: #DBEAFE;
+  --bg-peer: #F1F5F9;
+  --bg-match: #BFDBFE;
+  --bg-error: #FEE2E2;
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-given: #18181B;
+  --text-user: #2563EB;
+  --text-note: #64748B;
+  --border-outer: #18181B;
+  --border-box: #18181B;
+  --border-cell: #E2E8F0;
+  --border-ui: #E4E4E7;
+  --color-error: #DC2626;
+  --color-accent: #2563EB;
+  --color-energy: #D97706;
+  --color-focus: #E11D48;
+}
+
+/* Classic Dark ("Midnight Ink") */
+.theme-classic-dark {
+  --bg-app: #111318;
+  --bg-surface: #181B23;
+  --bg-surface-muted: #20242F;
+  --bg-grid: #181B23;
+  --bg-selected: rgba(96, 165, 250, 0.24);
+  --bg-peer: #20242F;
+  --bg-match: rgba(96, 165, 250, 0.36);
+  --bg-error: rgba(239, 68, 68, 0.22);
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --text-given: #F4F4F5;
+  --text-user: #60A5FA;
+  --text-note: #94A3B8;
+  --border-outer: #A1A1AA;
+  --border-box: #71717A;
+  --border-cell: #27272A;
+  --border-ui: #27272A;
+  --color-error: #F87171;
+  --color-accent: #60A5FA;
+  --color-energy: #F59E0B;
+  --color-focus: #FB7185;
+}
+
+/* Roguelike Dark ("Obsidian Vault") */
+.theme-roguelike-dark {
+  --bg-app: #0E1015;
+  --bg-surface: #161922;
+  --bg-surface-muted: #1E222E;
+  --bg-grid: #161922;
+  --bg-selected: rgba(56, 189, 248, 0.22);
+  --bg-peer: #1E222E;
+  --bg-match: rgba(56, 189, 248, 0.35);
+  --bg-error: rgba(244, 63, 94, 0.22);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-given: #F8FAFC;
+  --text-user: #38BDF8;
+  --text-note: #64748B;
+  --border-outer: #94A3B8;
+  --border-box: #94A3B8;
+  --border-cell: #262B38;
+  --border-ui: #262B38;
+  --color-error: #F43F5E;
+  --color-accent: #38BDF8;
+  --color-energy: #F59E0B;
+  --color-focus: #F43F5E;
+}
+
+/* Roguelike Light ("Daylight Vault") */
+.theme-roguelike-light {
+  --bg-app: #EEF2F6;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #E2E8F0;
+  --bg-grid: #FFFFFF;
+  --bg-selected: rgba(2, 132, 199, 0.18);
+  --bg-peer: #F1F5F9;
+  --bg-match: rgba(2, 132, 199, 0.3);
+  --bg-error: #FFE4E6;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-given: #0F172A;
+  --text-user: #0284C7;
+  --text-note: #64748B;
+  --border-outer: #334155;
+  --border-box: #475569;
+  --border-cell: #CBD5E1;
+  --border-ui: #CBD5E1;
+  --color-error: #E11D48;
+  --color-accent: #0284C7;
+  --color-energy: #D97706;
+  --color-focus: #E11D48;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  transition: background-color 250ms ease, color 250ms ease;
+  min-height: 100vh;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+@keyframes cellRipple {
+  0% {
+    background-color: rgba(245, 158, 11, 0.45);
+    transform: scale(0.96);
+  }
+  50% {
+    background-color: rgba(56, 189, 248, 0.35);
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cell-ripple {
+  animation: cellRipple 420ms ease-out forwards;
+}
