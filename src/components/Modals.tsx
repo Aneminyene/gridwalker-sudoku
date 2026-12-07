@@ -246,17 +246,17 @@ export const Modals: React.FC = () => {
               >
                 <h3 className="font-bold text-sm sm:text-base mb-1.5">Core 9×9 Sudoku Rules</h3>
                 <ul className="list-disc pl-5 space-y-1" style={{ color: 'var(--text-secondary)' }}>
-                  <li>Fill every empty cell on the 81-cell grid with a digit from <strong>1 to 9</strong>.</li>
-                  <li>Each <strong>row</strong> (9 cells across), <strong>column</strong> (9 cells down), and <strong>3×3 box</strong> must contain 1–9 with <strong>no repeats</strong>.</li>
-                  <li>Every board is generated with <strong>one unique solution</strong> solved purely by logic—no guessing or arithmetic required.</li>
+                  <li><strong>Rows:</strong> Each of the 9 horizontal rows must contain <strong>1 through 9</strong> with no repeats.</li>
+                  <li><strong>Columns:</strong> Each of the 9 vertical columns must contain <strong>1 through 9</strong> with no repeats.</li>
+                  <li><strong>3×3 Boxes:</strong> Each of the 9 outlined 3×3 blocks must contain <strong>1 through 9</strong> with no repeats.</li>
+                  <li><strong>Givens &amp; Uniqueness:</strong> Puzzles start with given clues and have a <strong>single valid solution</strong> found through logic rather than guessing.</li>
                 </ul>
 
-                <h4 className="font-bold text-xs sm:text-sm mt-3 mb-1">Solving Techniques</h4>
+                <h4 className="font-bold text-xs sm:text-sm mt-3 mb-1">How to Start Solving</h4>
                 <ul className="list-disc pl-5 space-y-1" style={{ color: 'var(--text-secondary)' }}>
-                  <li><strong>Scan nearly full units:</strong> Start with rows, columns, or 3×3 boxes that already have 5 or more numbers filled in.</li>
-                  <li><strong>Cross-hatching:</strong> Check where a digit can go across two rows or columns in the same band to pinpoint its spot in the third 3×3 box.</li>
-                  <li><strong>Pencil marks (candidates):</strong> Use <em>Notes</em> to jot down possible numbers in empty cells to spot hidden pairs or eliminate options.</li>
-                  <li><strong>Advanced patterns:</strong> Use methods like <em>XY-Wing</em>, <em>XYZ-Wing</em>, or <em>Unique Rectangle</em> when basic elimination stalls on Hard boards (or use <em>Logic Hint</em> in Classic Mode).</li>
+                  <li><strong>Scan for missing numbers:</strong> Pick a digit and check rows, columns, and 3×3 boxes that already contain it to see where it cannot go.</li>
+                  <li><strong>Find last free or remaining spots:</strong> Look for a row, column, or 3×3 box with only one empty square left, or a digit with only one valid spot inside a region.</li>
+                  <li><strong>Use candidate notes:</strong> Use <em>Notes</em> to jot down small possible numbers in empty cells—they automatically cross off as you place new digits.</li>
                 </ul>
               </section>
 

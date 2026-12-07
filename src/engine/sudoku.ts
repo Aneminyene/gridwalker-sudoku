@@ -359,7 +359,7 @@ export function findLogicalHint(cells: CellState[]): LogicalHint | null {
     }
   }
 
-  // 2. Cross-Hatching (Hidden Single in a 3x3 box, row, or col)
+  // 2. Hidden Single / Cross-Hatching (only 1 valid spot for a digit in a box, row, or col)
   for (let b = 0; b < 9; b++) {
     const boxEmpties = empties.filter((cell) => cell.box === b);
     for (const d of ALL_DIGITS) {
@@ -369,7 +369,35 @@ export function findLogicalHint(cells: CellState[]): LogicalHint | null {
         return {
           cellIndex: validSpots[0].index,
           digit: validSpots[0].solution,
-          technique: `Cross-Hatching (Box ${b + 1})`,
+          technique: `Only Spot in 3×3 Box ${b + 1}`,
+        };
+      }
+    }
+  }
+  for (let r = 0; r < 9; r++) {
+    const rowEmpties = empties.filter((cell) => cell.row === r);
+    for (const d of ALL_DIGITS) {
+      if (cells.some((c) => c.row === r && c.value === d)) continue;
+      const validSpots = rowEmpties.filter((c) => getValidCandidates(cells, c.index).includes(d));
+      if (validSpots.length === 1) {
+        return {
+          cellIndex: validSpots[0].index,
+          digit: validSpots[0].solution,
+          technique: `Only Spot in Row ${r + 1}`,
+        };
+      }
+    }
+  }
+  for (let col = 0; col < 9; col++) {
+    const colEmpties = empties.filter((cell) => cell.col === col);
+    for (const d of ALL_DIGITS) {
+      if (cells.some((c) => c.col === col && c.value === d)) continue;
+      const validSpots = colEmpties.filter((c) => getValidCandidates(cells, c.index).includes(d));
+      if (validSpots.length === 1) {
+        return {
+          cellIndex: validSpots[0].index,
+          digit: validSpots[0].solution,
+          technique: `Only Spot in Column ${col + 1}`,
         };
       }
     }
