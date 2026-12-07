@@ -133,7 +133,7 @@ export const ControlsPanel: React.FC = () => {
             <button
               key={d}
               onClick={() => handleDigitClick(d)}
-              className="flex flex-col items-center justify-center py-2 sm:py-2.5 lg:py-3 rounded-lg border transition cursor-pointer hover:brightness-95 active:scale-95"
+              className="flex items-center justify-center py-2.5 sm:py-3 lg:py-3.5 rounded-lg border transition cursor-pointer hover:brightness-95 active:scale-95"
               style={{
                 borderColor: isDigitRadar
                   ? '#F59E0B'
@@ -143,15 +143,10 @@ export const ControlsPanel: React.FC = () => {
                 backgroundColor: isMatched ? 'var(--bg-selected)' : 'var(--bg-surface)',
                 opacity: isDone ? 0.35 : 1,
               }}
+              title={isDone ? `All 9 ${d}s placed` : `Place ${d} (${left} left)`}
             >
               <span className="font-mono-num text-lg sm:text-xl font-semibold leading-none">
                 {d}
-              </span>
-              <span
-                className="font-mono-num text-[10px] mt-1 leading-none"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                {left}
               </span>
             </button>
           );

@@ -28,7 +28,7 @@
 ### Interface, Themes & Accessibility
 - **Light & Dark Mode Toggle:** Smooth `250ms` transitions across both Classic (*Archival Paper* / *Midnight Ink*) and Run Mode (*Obsidian Vault* / *Daylight Vault*).
 - **Interactive Product Tour & Guide:** First-run spotlight tour (replayable anytime) and a detailed **How to Play** modal documenting every button and section.
-- **Responsive Mobile Support:** Touch-friendly 9×9 grid, compact numpad with remaining-digit badges, and a dedicated **Show Draw Pile** button/drawer on mobile screens.
+- **Responsive Mobile Support:** Touch-friendly 9×9 grid, compact numpad, and a dedicated **Show Draw Pile** button/drawer on mobile screens.
 - **Synthesized Web Audio:** Lightweight Web Audio API sound effects with a header mute toggle.
 
 ---

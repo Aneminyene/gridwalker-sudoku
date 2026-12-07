@@ -27,7 +27,7 @@ const TOUR_STEPS: TourStepConfig[] = [
   {
     target: 'numpad',
     title: 'Number Pad (1–9)',
-    body: 'Tap digits 1–9 (or press 1–9 on your keyboard) to fill cells. The small badge shows how many of each digit remain—once all 9 are placed, the button fades.',
+    body: 'Tap digits 1–9 (or press 1–9 on your keyboard) to fill cells. Once all 9 instances of a digit are placed, its button fades automatically.',
   },
   {
     target: 'notes-erase',

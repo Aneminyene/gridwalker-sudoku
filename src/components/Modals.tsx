@@ -248,7 +248,7 @@ export const Modals: React.FC = () => {
                   <li><strong>Compass Button:</strong> Launches the interactive Product Tour.</li>
                   <li><strong>Speaker Button:</strong> Mutes or unmutes synthesized sound effects.</li>
                   <li><strong>9x9 Grid:</strong> Click any cell or use <strong>Arrow Keys / WASD</strong>. Peers (row, col, box) and matching digits highlight automatically.</li>
-                  <li><strong>Number Pad (1–9):</strong> Places digits (or presses <strong>1–9</strong>). The badge under each digit shows how many remain; completed digits fade to 35% opacity.</li>
+                  <li><strong>Number Pad (1–9):</strong> Places digits (or presses <strong>1–9</strong>). Completed digits fade to 35% opacity once all 9 are placed.</li>
                   <li><strong>Notes Button (Space or N):</strong> Toggles Pencil Mark mode to jot down 3x3 candidates inside empty cells. Placing a valid digit automatically prunes matching candidates from peers.</li>
                   <li><strong>Erase Button (Backspace / Delete):</strong> Clears any user-entered digit, mistake highlight, or pencil marks from the selected cell.</li>
                 </ul>
