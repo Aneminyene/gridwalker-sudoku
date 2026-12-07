@@ -40,7 +40,7 @@ export const App: React.FC = () => {
         return;
       }
 
-      if (state.showHelp) return;
+      if (state.showHelp || state.isPaused || state.pendingDifficulty) return;
       if (state.mode === 'roguelike' && state.runStatus !== 'playing') return;
       if (state.mode === 'classic' && state.classicStatus !== 'playing') return;
 

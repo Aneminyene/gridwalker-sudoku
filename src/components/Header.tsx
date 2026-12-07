@@ -39,7 +39,7 @@ export const Header: React.FC = () => {
 
   // Classic
   const classicDifficulty = useGameStore((s) => s.classicDifficulty);
-  const setClassicDifficulty = useGameStore((s) => s.setClassicDifficulty);
+  const requestClassicDifficulty = useGameStore((s) => s.requestClassicDifficulty);
   const classicRuleMode = useGameStore((s) => s.classicRuleMode);
   const setClassicRuleMode = useGameStore((s) => s.setClassicRuleMode);
   const classicTimer = useGameStore((s) => s.classicTimer);
@@ -205,7 +205,7 @@ export const Header: React.FC = () => {
                       <button
                         key={d}
                         onClick={() => {
-                          setClassicDifficulty(d);
+                          requestClassicDifficulty(d);
                           setMenuOpen(false);
                         }}
                         className={`px-2.5 py-1 capitalize text-xs font-medium cursor-pointer transition ${

@@ -77,6 +77,7 @@ interface GameStore {
   // Global UI
   mode: GameMode;
   colorScheme: ColorScheme;
+  isPaused: boolean;
   selectedCell: number | null;
   notesMode: boolean;
   muted: boolean;
@@ -96,8 +97,10 @@ interface GameStore {
   classicRedo: HistoryEntry[];
   classicTimer: number;
   classicMistakes: number;
+  classicHintsUsed: number;
   classicStatus: 'playing' | 'won' | 'lost';
   classicStats: ClassicStats;
+  pendingDifficulty: ClassicDifficulty | null;
 
   // Roguelike Mode
   runStatus: 'idle' | 'playing' | 'shop' | 'won' | 'lost';
@@ -137,6 +140,7 @@ interface GameStore {
   // Actions
   setMode: (mode: GameMode) => void;
   toggleColorScheme: () => void;
+  togglePause: () => void;
   setSelectedCell: (index: number | null) => void;
   moveSelection: (dr: number, dc: number) => void;
   toggleNotesMode: () => void;
@@ -150,6 +154,9 @@ interface GameStore {
   tickTimer: () => void;
 
   // Classic Actions
+  requestClassicDifficulty: (diff: ClassicDifficulty) => void;
+  confirmClassicDifficulty: () => void;
+  cancelClassicDifficulty: () => void;
   setClassicDifficulty: (diff: ClassicDifficulty) => void;
   setClassicRuleMode: (rule: ClassicRuleMode) => void;
   nextClassicRound: () => void;
@@ -213,6 +220,7 @@ function saveStateToStorage(state: GameStore): void {
       classicCells: state.classicCells,
       classicTimer: state.classicTimer,
       classicMistakes: state.classicMistakes,
+      classicHintsUsed: state.classicHintsUsed,
       classicStatus: state.classicStatus,
       classicStats: state.classicStats,
       runStatus: state.runStatus,
@@ -593,6 +601,7 @@ export const useGameStore = create<GameStore>((set, get) => {
   return {
     mode: saved?.mode || 'classic',
     colorScheme: saved?.colorScheme || 'light',
+    isPaused: false,
     selectedCell: null,
     notesMode: false,
     muted: saved?.muted || false,
@@ -611,8 +620,10 @@ export const useGameStore = create<GameStore>((set, get) => {
     classicRedo: [],
     classicTimer: saved?.classicTimer || 0,
     classicMistakes: saved?.classicMistakes || 0,
+    classicHintsUsed: saved?.classicHintsUsed || 0,
     classicStatus: saved?.classicStatus || 'playing',
     classicStats: saved?.classicStats || DEFAULT_CLASSIC_STATS,
+    pendingDifficulty: null,
 
     runStatus: saved?.runStatus || 'idle',
     runSeed: saved?.runSeed || initialSeed,
@@ -648,7 +659,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     setMode: (mode) => {
       sfx.click();
-      set({ mode, selectedCell: null, activeCardUid: null, echoPending: false, showDrawPileModal: false });
+      set({ mode, isPaused: false, selectedCell: null, activeCardUid: null, echoPending: false, showDrawPileModal: false });
       saveStateToStorage(get());
     },
 
@@ -657,6 +668,11 @@ export const useGameStore = create<GameStore>((set, get) => {
       const next: ColorScheme = get().colorScheme === 'light' ? 'dark' : 'light';
       set({ colorScheme: next });
       saveStateToStorage(get());
+    },
+
+    togglePause: () => {
+      sfx.click();
+      set((s) => ({ isPaused: !s.isPaused }));
     },
 
     setSelectedCell: (index) => {
@@ -719,6 +735,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     tickTimer: () => {
       const state = get();
+      if (state.isPaused) return;
       if (state.mode === 'classic' && state.classicStatus === 'playing') {
         set({ classicTimer: state.classicTimer + 1 });
       } else if (state.mode === 'roguelike' && state.runStatus === 'playing') {
@@ -753,6 +770,25 @@ export const useGameStore = create<GameStore>((set, get) => {
       }
     },
 
+    requestClassicDifficulty: (diff) => {
+      const state = get();
+      if (diff === state.classicDifficulty) return;
+      sfx.click();
+      set({ pendingDifficulty: diff });
+    },
+
+    confirmClassicDifficulty: () => {
+      const pending = get().pendingDifficulty;
+      if (!pending) return;
+      get().setClassicDifficulty(pending);
+      set({ pendingDifficulty: null });
+    },
+
+    cancelClassicDifficulty: () => {
+      sfx.click();
+      set({ pendingDifficulty: null });
+    },
+
     setClassicDifficulty: (diff) => {
       const seed = (Date.now() ^ Math.floor(Math.random() * 1e7)) >>> 0;
       const cells = createClassicBoard(diff, seed);
@@ -765,8 +801,11 @@ export const useGameStore = create<GameStore>((set, get) => {
         classicRedo: [],
         classicTimer: 0,
         classicMistakes: 0,
+        classicHintsUsed: 0,
         classicStatus: 'playing',
+        isPaused: false,
         selectedCell: null,
+        pendingDifficulty: null,
       });
       saveStateToStorage(get());
     },
@@ -790,7 +829,9 @@ export const useGameStore = create<GameStore>((set, get) => {
         classicRedo: [],
         classicTimer: 0,
         classicMistakes: 0,
+        classicHintsUsed: 0,
         classicStatus: 'playing',
+        isPaused: false,
         selectedCell: null,
         classicStats: {
           ...state.classicStats,
@@ -802,7 +843,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     classicInputDigit: (digit) => {
       const state = get();
-      if (state.classicStatus !== 'playing' || state.selectedCell === null) return;
+      if (state.isPaused || state.classicStatus !== 'playing' || state.selectedCell === null) return;
       const cell = state.classicCells[state.selectedCell];
       if (!cell || cell.isGiven) return;
 
@@ -915,7 +956,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     classicErase: () => {
       const state = get();
-      if (state.classicStatus !== 'playing' || state.selectedCell === null) return;
+      if (state.isPaused || state.classicStatus !== 'playing' || state.selectedCell === null) return;
       const cell = state.classicCells[state.selectedCell];
       if (!cell || cell.isGiven) return;
       if (cell.value === null && cell.notes.length === 0) return;
@@ -946,7 +987,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     classicUndo: () => {
       const state = get();
-      if (state.classicStatus !== 'playing' || state.classicHistory.length === 0) return;
+      if (state.isPaused || state.classicStatus !== 'playing' || state.classicHistory.length === 0) return;
       const prev = state.classicHistory[state.classicHistory.length - 1];
       const currentSnapshot: HistoryEntry = {
         cells: state.classicCells.map((c) => ({ ...c, notes: [...c.notes] })),
@@ -962,7 +1003,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     classicRedoAction: () => {
       const state = get();
-      if (state.classicStatus !== 'playing' || state.classicRedo.length === 0) return;
+      if (state.isPaused || state.classicStatus !== 'playing' || state.classicRedo.length === 0) return;
       const next = state.classicRedo[state.classicRedo.length - 1];
       const currentSnapshot: HistoryEntry = {
         cells: state.classicCells.map((c) => ({ ...c, notes: [...c.notes] })),
@@ -978,7 +1019,12 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     classicHint: () => {
       const state = get();
-      if (state.classicStatus !== 'playing') return;
+      if (state.isPaused || state.classicStatus !== 'playing') return;
+      if (state.classicHintsUsed >= 3) {
+        sfx.error();
+        showBanner('Hint limit reached (3/3 used this round)');
+        return;
+      }
       const hint = findLogicalHint(state.classicCells);
       if (!hint) return;
 
@@ -1034,12 +1080,13 @@ export const useGameStore = create<GameStore>((set, get) => {
         }
       }
 
-      showBanner(`${hint.technique}: Placed ${hint.digit}`);
+      showBanner(`${hint.technique}: Placed ${hint.digit} (${2 - state.classicHintsUsed} hints left)`);
       set({
         selectedCell: hint.cellIndex,
         classicCells: nextCells,
         classicHistory: [...state.classicHistory, snapshot],
         classicRedo: [],
+        classicHintsUsed: state.classicHintsUsed + 1,
         classicStatus: status,
         classicStats: stats,
       });
@@ -1092,7 +1139,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     runInputDigit: (digit) => {
       const state = get();
-      if (state.runStatus !== 'playing' || state.selectedCell === null) return;
+      if (state.isPaused || state.runStatus !== 'playing' || state.selectedCell === null) return;
 
       // If Digit Radar is waiting, use input digit directly? No, Digit Radar uses dedicated buttons or numpad
       const cell = state.runCells[state.selectedCell];
@@ -1258,7 +1305,7 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     runErase: () => {
       const state = get();
-      if (state.runStatus !== 'playing' || state.selectedCell === null) return;
+      if (state.isPaused || state.runStatus !== 'playing' || state.selectedCell === null) return;
       const cell = state.runCells[state.selectedCell];
       if (!cell || cell.isGiven) return;
       // Only allow erasing error values or notes (correctly placed digits lock in)

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Undo2, Redo2, Eraser, Pencil, RefreshCw, X, Lightbulb } from 'lucide-react';
+import { Undo2, Redo2, Eraser, Pencil, RefreshCw, X, Lightbulb, Pause, Play } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import { CARD_DEFINITIONS, RELIC_DEFINITIONS } from '../engine/roguelikeData';
 import { Digit } from '../types/game';
@@ -8,6 +8,8 @@ const DIGITS: Digit[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 export const ControlsPanel: React.FC = () => {
   const mode = useGameStore((s) => s.mode);
+  const isPaused = useGameStore((s) => s.isPaused);
+  const togglePause = useGameStore((s) => s.togglePause);
   const cells = useGameStore((s) => (s.mode === 'classic' ? s.classicCells : s.runCells));
   const notesMode = useGameStore((s) => s.notesMode);
   const toggleNotesMode = useGameStore((s) => s.toggleNotesMode);
@@ -18,6 +20,7 @@ export const ControlsPanel: React.FC = () => {
   const classicUndo = useGameStore((s) => s.classicUndo);
   const classicRedoAction = useGameStore((s) => s.classicRedoAction);
   const classicHint = useGameStore((s) => s.classicHint);
+  const classicHintsUsed = useGameStore((s) => s.classicHintsUsed);
   const canUndo = useGameStore((s) => s.classicHistory.length > 0);
   const canRedo = useGameStore((s) => s.classicRedo.length > 0);
 
@@ -124,6 +127,21 @@ export const ControlsPanel: React.FC = () => {
         </div>
       )}
 
+      {/* Pause / Resume Button Above Number Pad */}
+      <button
+        onClick={togglePause}
+        className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg border text-xs font-semibold transition cursor-pointer hover:brightness-95"
+        style={{
+          borderColor: isPaused ? 'var(--color-accent)' : 'var(--border-ui)',
+          backgroundColor: isPaused ? 'var(--bg-selected)' : 'var(--bg-surface)',
+          color: 'var(--text-primary)',
+        }}
+        title={isPaused ? 'Resume game and timer' : 'Pause timer and hide board numbers'}
+      >
+        {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+        <span>{isPaused ? 'Resume Game' : 'Pause Game'}</span>
+      </button>
+
       {/* Number Pad */}
       <div data-tour="numpad" className="grid grid-cols-9 lg:grid-cols-3 gap-1 sm:gap-2">
         {DIGITS.map((d) => {
@@ -215,16 +233,17 @@ export const ControlsPanel: React.FC = () => {
         {mode === 'classic' && (
           <button
             onClick={classicHint}
-            className="col-span-2 sm:col-span-4 lg:col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg border text-xs font-medium transition cursor-pointer hover:brightness-95"
+            disabled={classicHintsUsed >= 3 || isPaused}
+            className="col-span-2 sm:col-span-4 lg:col-span-2 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg border text-xs font-medium transition cursor-pointer hover:brightness-95 disabled:opacity-35"
             style={{
               borderColor: 'var(--border-ui)',
               backgroundColor: 'var(--bg-surface)',
               color: 'var(--color-energy)',
             }}
-            title="Apply a logical Sudoku technique (Nearly Full Unit, Cross-Hatching, or Elimination)"
+            title="Apply a logical Sudoku technique (max 3 per round)"
           >
             <Lightbulb className="w-4 h-4" />
-            <span>Logic Hint</span>
+            <span>Logic Hint ({Math.max(0, 3 - classicHintsUsed)}/3)</span>
           </button>
         )}
 

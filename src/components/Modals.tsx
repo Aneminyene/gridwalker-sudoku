@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, Skull, ArrowRight, Play, X, Sparkles, Compass } from 'lucide-react';
+import { Trophy, Skull, ArrowRight, Play, X, Sparkles, Compass, AlertTriangle } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 
 function formatTime(sec: number): string {
@@ -20,6 +20,9 @@ export const Modals: React.FC = () => {
   const classicTimer = useGameStore((s) => s.classicTimer);
   const classicStats = useGameStore((s) => s.classicStats);
   const nextClassicRound = useGameStore((s) => s.nextClassicRound);
+  const pendingDifficulty = useGameStore((s) => s.pendingDifficulty);
+  const confirmClassicDifficulty = useGameStore((s) => s.confirmClassicDifficulty);
+  const cancelClassicDifficulty = useGameStore((s) => s.cancelClassicDifficulty);
 
   // Roguelike
   const runStatus = useGameStore((s) => s.runStatus);
@@ -201,6 +204,48 @@ export const Modals: React.FC = () => {
               <Play className="w-4 h-4 fill-slate-950" />
               <span>Start New Run</span>
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Difficulty Switch Confirmation Modal */}
+      {pendingDifficulty && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div
+            className="w-full max-w-sm rounded-2xl p-6 shadow-2xl border text-center"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-ui)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <div className="mx-auto w-12 h-12 rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center mb-3">
+              <AlertTriangle className="w-6 h-6 text-amber-500" />
+            </div>
+            <h2 className="text-lg font-bold">
+              Switch to <span className="capitalize">{pendingDifficulty}</span>?
+            </h2>
+            <p className="text-xs sm:text-sm mt-1.5" style={{ color: 'var(--text-secondary)' }}>
+              Your current progress will be lost and a new game will start.
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <button
+                onClick={cancelClassicDifficulty}
+                className="py-2.5 px-4 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer hover:opacity-80 transition"
+                style={{
+                  borderColor: 'var(--border-ui)',
+                  backgroundColor: 'var(--bg-app)',
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmClassicDifficulty}
+                className="py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition"
+              >
+                Start New Game
+              </button>
+            </div>
           </div>
         </div>
       )}
