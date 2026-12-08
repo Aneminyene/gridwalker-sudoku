@@ -114,6 +114,35 @@ export const App: React.FC = () => {
 
   const themeClass = `theme-${mode}-${colorScheme}`;
 
+  // Sync root <html> class, color-scheme, and theme-color meta tags across browsers (Chrome, Samsung Internet, Safari)
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove(
+      'theme-classic-light',
+      'theme-classic-dark',
+      'theme-roguelike-light',
+      'theme-roguelike-dark'
+    );
+    root.classList.add(themeClass);
+    root.style.colorScheme = colorScheme === 'light' ? 'only light' : 'dark';
+
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    if (metaScheme) {
+      metaScheme.setAttribute('content', colorScheme === 'light' ? 'only light' : 'dark');
+    }
+
+    const themeColors: Record<string, string> = {
+      'theme-classic-light': '#F7F5F0',
+      'theme-classic-dark': '#111318',
+      'theme-roguelike-light': '#EEF2F6',
+      'theme-roguelike-dark': '#0E1015',
+    };
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', themeColors[themeClass] || '#F7F5F0');
+    }
+  }, [themeClass, colorScheme]);
+
   return (
     <div className={`app-shell ${themeClass} flex flex-col overflow-x-hidden`}>
       <Header />
